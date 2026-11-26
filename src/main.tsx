@@ -97,7 +97,7 @@ function Exercise({ state, setState }: { state: DemoState; setState: React.Dispa
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [explain, setExplain] = useState(false);
   useEffect(() => { setDrafts({}); setExplain(false); }, [id]);
-  useEffect(() => { if (step) window.requestAnimationFrame(() => document.querySelector(`[data-control-id="${step.target}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'instant' })); }, [id, progress.step, step]);
+  useEffect(() => { if (step) window.requestAnimationFrame(() => document.querySelector(`[data-control-id="${step.target}"]`)?.scrollIntoView({ block: 'center', behavior: 'instant' })); }, [id, progress.step, step]);
   const click = (target: string) => setState(current => act(current, target, 'click'));
   const fill = (target: string, value: string) => {
     setDrafts(current => ({ ...current, [target]: value }));

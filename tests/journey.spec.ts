@@ -89,25 +89,29 @@ test('GitHub Pages deep links and actual screenshot asset load', async ({ page }
   await expect(page.locator('.tutor-top')).toContainText('STEP 1 OF 16');
 });
 
-test('mobile visitor can complete the first lab without hidden targets', async ({ page }) => {
+test('mobile visitor can complete all three labs without hidden targets', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
   await expect(page.getByRole('button', { name: 'Try the free demo' })).toBeVisible();
   if (process.env.AI103_CAPTURE_VISUALS === '1') await page.screenshot({ path: 'docs/visual-references/local/mobile-landing.png', fullPage: false });
   await page.getByRole('button', { name: 'Try the free demo' }).click();
-  await page.getByRole('article').filter({ hasText: labs[0].title }).getByRole('button', { name: 'Start lab' }).click();
-  for (const step of labs[0].steps) {
-    const target = page.locator(`[data-control-id="${step.target}"].target-control`).first();
-    await expect(target).toBeVisible();
-    await target.scrollIntoViewIfNeeded();
-    const targetBox = await target.boundingBox();
-    const tutorBox = await page.locator('.tutor').boundingBox();
-    if (targetBox && tutorBox) {
-      const overlap = targetBox.x < tutorBox.x + tutorBox.width && targetBox.x + targetBox.width > tutorBox.x && targetBox.y < tutorBox.y + tutorBox.height && targetBox.y + targetBox.height > tutorBox.y;
-      expect(overlap, `mobile target ${step.target} is covered`).toBe(false);
+  for (const lab of labs) {
+    await page.getByRole('article').filter({ hasText: lab.title }).getByRole('button', { name: 'Start lab' }).click();
+    for (const step of lab.steps) {
+      const target = page.locator(`[data-control-id="${step.target}"].target-control`).first();
+      await expect(target).toBeVisible();
+      await target.scrollIntoViewIfNeeded();
+      const targetBox = await target.boundingBox();
+      const tutorBox = await page.locator('.tutor').boundingBox();
+      if (targetBox && tutorBox) {
+        const overlap = targetBox.x < tutorBox.x + tutorBox.width && targetBox.x + targetBox.width > tutorBox.x && targetBox.y < tutorBox.y + tutorBox.height && targetBox.y + targetBox.height > tutorBox.y;
+        expect(overlap, `mobile ${lab.id} target ${step.target} is covered`).toBe(false);
+      }
+      if (step.kind === 'fill') await page.locator('.tutor').getByRole('button', { name: 'Autofill' }).click();
+      else await target.click();
     }
-    if (step.kind === 'fill') await page.locator('.tutor').getByRole('button', { name: 'Autofill' }).click();
-    else await target.click();
+    await expect(page.getByText('LAB COMPLETE')).toBeVisible();
+    await page.getByRole('button', { name: 'Choose another lab' }).click();
+    await expect(page.getByRole('article').filter({ hasText: lab.title }).getByText('Completed')).toBeVisible();
   }
-  await expect(page.getByText('LAB COMPLETE')).toBeVisible();
 });
