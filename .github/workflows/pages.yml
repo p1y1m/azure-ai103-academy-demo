@@ -25,6 +25,7 @@ jobs:
         env:
           VITE_FEEDBACK_URL: ${{ vars.VITE_FEEDBACK_URL }}
           VITE_WAITLIST_URL: ${{ vars.VITE_WAITLIST_URL }}
+          VITE_WAITLIST_PRIVACY_URL: ${{ vars.VITE_WAITLIST_PRIVACY_URL }}
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/configure-pages@v5

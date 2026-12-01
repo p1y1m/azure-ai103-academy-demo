@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { labs, totalSteps } from '../src/labs';
 import { act, initialState, pauseLab, readState, restartLab, saveState, startLab } from '../src/simulator';
+import { externalFormUrl, externalHttpsUrl } from '../src/external-links';
 
 describe('public demo simulation', () => {
   it('has three distinct, complete, targetable showcase labs', () => {
@@ -9,12 +10,27 @@ describe('public demo simulation', () => {
     for (const lab of labs) {
       expect(lab.steps.length).toBeGreaterThan(10);
       expect(new Set(lab.steps.map(step => step.id)).size).toBe(lab.steps.length);
+      expect(new Set(lab.steps.map(step => step.explanation)).size).toBe(lab.steps.length);
       for (const step of lab.steps) {
         expect(step.target).toBeTruthy();
         expect(step.instruction).toBeTruthy();
+        expect(step.explanation.length).toBeGreaterThan(60);
+        expect(step.explanation.length).toBeLessThan(350);
+        expect(step.explanation).not.toBe(step.instruction);
         if (step.kind === 'fill') expect(step.value).toBeTruthy();
       }
     }
+  });
+
+  it('accepts only usable HTTPS survey links and never exposes a form editor link', () => {
+    expect(externalFormUrl('https://docs.google.com/forms/d/e/FORM_ID/viewform?usp=sharing')).toBe('https://docs.google.com/forms/d/e/FORM_ID/viewform?usp=sharing');
+    expect(externalFormUrl('https://forms.gle/feedback-code')).toBe('https://forms.gle/feedback-code');
+    expect(externalFormUrl('https://docs.google.com/forms/d/e/FORM_ID/edit')).toBeUndefined();
+    expect(externalFormUrl('https://example.com/form')).toBeUndefined();
+    expect(externalFormUrl('http://forms.gle/feedback-code')).toBeUndefined();
+    expect(externalFormUrl('https://forms.gle/')).toBeUndefined();
+    expect(externalFormUrl('https://user:secret@forms.gle/feedback-code')).toBeUndefined();
+    expect(externalHttpsUrl('https://training.example.org/privacy')).toBe('https://training.example.org/privacy');
   });
 
   for (const lab of labs) {

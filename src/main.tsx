@@ -2,15 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { labs, labById, totalSteps, type Lab, type Step } from './labs';
 import { act, initialState, pauseLab, readState, restartLab, saveState, startLab, type DemoState, type Progress } from './simulator';
+import { externalFormUrl, externalHttpsUrl } from './external-links';
 import './styles.css';
 import './styles-extra.css';
 
-function externalFormUrl(value: unknown): string | undefined {
-  if (typeof value !== 'string' || !value) return undefined;
-  try { const url = new URL(value); return url.protocol === 'https:' ? url.href : undefined; } catch { return undefined; }
-}
 const surveyUrl = externalFormUrl(import.meta.env.VITE_FEEDBACK_URL);
 const waitlistUrl = externalFormUrl(import.meta.env.VITE_WAITLIST_URL);
+const privacyUrl = externalHttpsUrl(import.meta.env.VITE_WAITLIST_PRIVACY_URL);
+
+function FeedbackSection({ landing = false }: { landing?: boolean }) {
+  const [consent, setConsent] = useState(false);
+  return <section className={`feedback-box ${landing ? 'feedback-landing' : ''}`} aria-label="Demo feedback"><span className="eyebrow">HELP SHAPE WHAT COMES NEXT</span><h2>Enjoyed the demo? Tell us what you think.</h2><p>Five quick questions about usefulness, realism, and what a fuller version should improve. The survey is optional and does not require an email address.</p>
+    <div className="feedback-actions">{surveyUrl ? <a className="feedback-cta" href={surveyUrl} target="_blank" rel="noopener noreferrer">Share Feedback</a> : <button className="feedback-cta" type="button" disabled>Share Feedback</button>}{waitlistUrl && privacyUrl && <a role="link" className={`feedback-early ${consent ? '' : 'feedback-locked'}`} href={consent ? waitlistUrl : undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!consent} onClick={event => { if (!consent) event.preventDefault(); }}>Join Early Access</a>}</div>
+    {!surveyUrl && <small className="feedback-unavailable">Feedback survey is being prepared; this button is disabled until a verified form is connected.</small>}
+    {waitlistUrl && privacyUrl && <label className="feedback-consent"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)}/><span>I agree to share my email through the separate early-access form under its <a href={privacyUrl} target="_blank" rel="noopener noreferrer">privacy notice</a>. Joining is optional.</span></label>}
+  </section>;
+}
 
 type ActionProps = { id: string; children: React.ReactNode; onAction: (id: string) => void; active?: boolean; className?: string; title?: string };
 function Action({ id, children, onAction, active, className = '', title }: ActionProps) {
@@ -40,7 +47,7 @@ function Landing({ state, setState }: { state: DemoState; setState: React.Dispat
     <section className="actual-preview"><div className="section-heading"><span className="eyebrow">THE ACTUAL DEMO</span><h2>Follow the highlight. Learn the path.</h2><p>This screenshot comes from the working browser simulator—not a stock illustration.</p></div><img src="/azure-ai103-academy-demo/foundry-demo.png" alt="Actual demo showing the Foundry model catalog and floating tutor highlighting View model" loading="lazy"/><small>Original simulator capture · fictional project and model state · no Azure account connected</small></section>
     <section className="showcase"><div className="section-heading"><span className="eyebrow">WHAT YOU CAN TRY</span><h2>Three focused Azure AI workflows</h2><p>Each exercise starts with its own local fixtures and can be paused, resumed, or repeated.</p></div><div className="card-grid">{labs.map(lab => <LabCard key={lab.id} lab={lab} progress={state.progress[lab.id]} onStart={() => setState(current => startLab(current, lab.id))}/>)}</div></section>
     <section className="engineering"><div><span className="eyebrow">BUILT FOR PRACTICE</span><h2>A real interactive product, not a slide deck.</h2><p>Built with React, TypeScript, browser-based simulation, automated testing, and persistent guided workflows. Progress stays in this browser; no account or Azure API call is needed.</p></div><div className="engineering-box"><b>Local-first by design</b><span>Deterministic lab engine</span><span>Validated actions</span><span>Browser-only progress</span><span>Static GitHub Pages build</span></div></section>
-    <section className="closing"><h2>Ready to try the workflow?</h2><p>Pick a lab. Follow the highlight. Learn the sequence.</p><button className="primary" onClick={open}>Open the demo academy</button></section></main><footer><span>AI-103 Hands-On Academy · Interactive Demo</span><span>Independent educational simulator. Not affiliated with, endorsed by, or sponsored by Microsoft. No actual Azure resources are created.</span></footer></div>;
+    <section className="closing"><h2>Ready to try the workflow?</h2><p>Pick a lab. Follow the highlight. Learn the sequence.</p><button className="primary" onClick={open}>Open the demo academy</button></section><FeedbackSection landing/></main><footer><span>AI-103 Hands-On Academy · Interactive Demo</span><span>Independent educational simulator. Not affiliated with, endorsed by, or sponsored by Microsoft. No actual Azure resources are created.</span></footer></div>;
 }
 
 function Catalog({ state, setState }: { state: DemoState; setState: React.Dispatch<React.SetStateAction<DemoState>> }) {
@@ -96,8 +103,9 @@ function Exercise({ state, setState }: { state: DemoState; setState: React.Dispa
   const step = lab.steps[progress.step];
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [explain, setExplain] = useState(false);
-  useEffect(() => { setDrafts({}); setExplain(false); }, [id]);
-  useEffect(() => { if (step) window.requestAnimationFrame(() => document.querySelector(`[data-control-id="${step.target}"]`)?.scrollIntoView({ block: 'center', behavior: 'instant' })); }, [id, progress.step, step]);
+  useEffect(() => { setDrafts({}); }, [id]);
+  useEffect(() => { setExplain(false); }, [id, progress.step]);
+  useEffect(() => { if (step) window.requestAnimationFrame(() => document.querySelector(`[data-control-id="${step.target}"]`)?.scrollIntoView({ block: 'center', behavior: 'instant' })); }, [id, progress.step, step, explain]);
   const click = (target: string) => setState(current => act(current, target, 'click'));
   const fill = (target: string, value: string) => {
     setDrafts(current => ({ ...current, [target]: value }));
@@ -109,8 +117,8 @@ function Exercise({ state, setState }: { state: DemoState; setState: React.Dispa
   const next = labs[labs.findIndex(item => item.id === id) + 1];
   return <div className="exercise"><div className="training-bar"><div><b>AI-103 Academy</b><span>{lab.title}</span></div><div><button onClick={() => setState(current => pauseLab(current))}>Back to Academy / Choose Lab</button><button onClick={() => setState(current => restartLab(current, id))}>Restart lab</button></div></div>
     {!done && <Portal lab={lab} progress={progress} step={step} onClick={click} onFill={fill} onBlur={blur} drafts={drafts}/>}
-    {!done && <div className="tutor" role="status"><div className="tutor-top"><span className="tutor-avatar">A</span><div><small>YOUR GUIDE · STEP {progress.step + 1} OF {lab.steps.length}</small><div className="tutor-progress"><i style={{ width: `${100 * progress.step / lab.steps.length}%` }}/></div></div></div><h2>{step.instruction}</h2>{step.kind === 'fill' && <div className="sample-value"><span>{step.value}</span><button onClick={() => { fill(step.target, step.value || ''); }}>Autofill</button></div>}{state.feedback && <p className="tutor-feedback">{state.feedback}</p>}<div className="tutor-actions"><button onClick={showTarget}>Show me where</button>{step.explanation && <button onClick={() => setExplain(value => !value)}>Why?</button>}</div>{explain && step.explanation && <p className="tutor-explanation">{step.explanation}</p>}</div>}
-    {done && <main className="completion"><div className="completion-icon">✓</div><span className="eyebrow">LAB COMPLETE</span><h1>{lab.title}</h1><p>You completed all {lab.steps.length} guided actions. All resources and responses were simulated in this browser.</p><div className="completion-artifacts">{progress.artifacts.map(item => <span key={item}>{item}</span>)}</div><div className="completion-actions">{next && <button className="primary" onClick={() => setState(current => startLab(pauseLab(current), next.id))}>Next lab</button>}<button className="secondary" onClick={() => setState(current => pauseLab(current))}>Choose another lab</button><button className="text-button" onClick={() => setState(current => restartLab(current, id))}>Repeat this lab</button></div><div className="feedback-box"><h3>Enjoyed the simulation?</h3><p>We’re exploring a larger hands-on Azure training experience. Your feedback will help shape it.</p>{surveyUrl ? <a href={surveyUrl} target="_blank" rel="noopener noreferrer">Share feedback ↗</a> : <span>Feedback form coming soon.</span>}{waitlistUrl && <a href={waitlistUrl} target="_blank" rel="noopener noreferrer">Join early access ↗</a>}</div></main>}
+    {!done && <div className="tutor" role="status"><div className="tutor-top"><span className="tutor-avatar">A</span><div><small>YOUR GUIDE · STEP {progress.step + 1} OF {lab.steps.length}</small><div className="tutor-progress"><i style={{ width: `${100 * progress.step / lab.steps.length}%` }}/></div></div></div><h2>{step.instruction}</h2>{step.kind === 'fill' && <div className="sample-value"><span>{step.value}</span><button onClick={() => { fill(step.target, step.value || ''); }}>Autofill</button></div>}{state.feedback && <p className="tutor-feedback">{state.feedback}</p>}<div className="tutor-actions"><button onClick={showTarget}>Show me where</button><button type="button" aria-expanded={explain} aria-controls="step-explanation" onClick={() => setExplain(value => !value)}>Why am I doing this?</button></div>{explain && <div id="step-explanation" className="tutor-explanation"><strong>Why this matters</strong><p>{step.explanation}</p></div>}</div>}
+    {done && <main className="completion"><div className="completion-icon">✓</div><span className="eyebrow">LAB COMPLETE</span><h1>{lab.title}</h1><p>You completed all {lab.steps.length} guided actions. All resources and responses were simulated in this browser.</p><div className="completion-artifacts">{progress.artifacts.map(item => <span key={item}>{item}</span>)}</div><div className="completion-actions">{next && <button className="primary" onClick={() => setState(current => startLab(pauseLab(current), next.id))}>Next lab</button>}<button className="secondary" onClick={() => setState(current => pauseLab(current))}>Choose another lab</button><button className="text-button" onClick={() => setState(current => restartLab(current, id))}>Repeat this lab</button></div><FeedbackSection/></main>}
   </div>;
 }
 

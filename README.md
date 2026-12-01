@@ -29,7 +29,7 @@ Playwright tests the production build at the intended GitHub Pages subpath. Inst
 
 Progress lives only in the current browser's `localStorage`. Clearing browser data erases it; there is no cross-device sync. Visitors can pause, resume, repeat, and clear the demo. No visitor data reaches an application server.
 
-Copy `.env.example` to `.env.local` and set `VITE_FEEDBACK_URL` and optionally `VITE_WAITLIST_URL` to external HTTPS forms only after configuring consent and a privacy notice. Without a form URL, the completion screen says “Feedback form coming soon.” No analytics or tracking script is installed.
+Copy `.env.example` to `.env.local` and set `VITE_FEEDBACK_URL` to a published HTTPS responder form link. Without a valid URL, **Share Feedback** remains visibly disabled. A separate early-access waitlist requires both `VITE_WAITLIST_URL` and `VITE_WAITLIST_PRIVACY_URL`; the visitor must explicitly consent before its link becomes available. See [the exact questionnaire and setup steps](FEEDBACK_SETUP.md). No analytics or tracking script is installed.
 
 ## Deployment
 
