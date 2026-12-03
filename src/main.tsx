@@ -30,7 +30,7 @@ function Field({ id, label, value, draft, onChange, onBlur, active, options, mul
 
 function LabCard({ lab, progress, onStart }: { lab: Lab; progress?: Progress; onStart: () => void }) {
   const status = progress?.status || 'not_started';
-  return <article className="lab-card"><div className="lab-card-top"><span className="eyebrow">{lab.domain}</span><span className={`status ${status}`}>{status === 'in_progress' ? 'In progress' : status === 'completed' ? 'Completed' : 'Ready'}</span></div><h3>{lab.title}</h3><p>{lab.summary}</p><div className="lab-card-bottom"><span>{lab.steps.length} guided actions · {lab.duration}</span><button className="small-primary" onClick={onStart}>{status === 'in_progress' ? 'Resume lab' : status === 'completed' ? 'Practice again' : 'Start lab'}</button></div></article>;
+  return <article className="lab-card"><div className="lab-card-top"><span className="eyebrow">{lab.domain}</span><span className={`status ${status}`}>{status === 'in_progress' ? 'In progress' : status === 'completed' ? 'Completed' : 'Ready'}</span></div><h3>{lab.title}</h3><p>{lab.summary}</p><div className="lab-card-bottom"><span>{lab.steps.length} guided actions · {lab.duration}</span><button className="small-primary" onClick={onStart}>{status === 'in_progress' ? 'Resume lab' : status === 'completed' ? 'Practice again' : 'Start Lab'}</button></div></article>;
 }
 
 function Landing({ state, setState }: { state: DemoState; setState: React.Dispatch<React.SetStateAction<DemoState>> }) {

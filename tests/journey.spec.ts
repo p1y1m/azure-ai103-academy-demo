@@ -15,7 +15,7 @@ for (const lab of labs) {
     if (process.env.AI103_CAPTURE_VISUALS === '1' && lab.id === 'project-model') await page.screenshot({ path: 'docs/visual-references/local/landing.png', fullPage: true });
     await page.getByRole('button', { name: 'Try the free demo' }).click();
     await expect(page.getByRole('heading', { name: 'Practice a real workflow.' })).toBeVisible();
-    await page.getByRole('article').filter({ hasText: lab.title }).getByRole('button', { name: 'Start lab' }).click();
+    await page.getByRole('article').filter({ hasText: lab.title }).getByRole('button', { name: 'Start Lab' }).click();
     await expect(page.locator('.tutor')).toBeVisible();
 
     for (let index = 0; index < lab.steps.length; index++) {
@@ -79,7 +79,7 @@ for (const lab of labs) {
 test('can leave, resume, restart, and clear a lab without being trapped', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Try the free demo' }).click();
-  await page.getByRole('article').filter({ hasText: labs[0].title }).getByRole('button', { name: 'Start lab' }).click();
+  await page.getByRole('article').filter({ hasText: labs[0].title }).getByRole('button', { name: 'Start Lab' }).click();
   await page.locator('[data-control-id="project-switcher"].target-control').click();
   await page.getByRole('button', { name: 'Back to Academy / Choose Lab' }).click();
   await expect(page.getByRole('article').filter({ hasText: labs[0].title }).getByText('In progress')).toBeVisible();
@@ -114,7 +114,7 @@ test('mobile visitor can complete all three labs without hidden targets', async 
   if (process.env.AI103_CAPTURE_VISUALS === '1') await page.screenshot({ path: 'docs/visual-references/local/mobile-landing.png', fullPage: false });
   await page.getByRole('button', { name: 'Try the free demo' }).click();
   for (const lab of labs) {
-    await page.getByRole('article').filter({ hasText: lab.title }).getByRole('button', { name: 'Start lab' }).click();
+    await page.getByRole('article').filter({ hasText: lab.title }).getByRole('button', { name: 'Start Lab' }).click();
     for (const step of lab.steps) {
       const target = page.locator(`[data-control-id="${step.target}"].target-control`).first();
       await expect(target).toBeVisible();
@@ -172,7 +172,7 @@ test('catalog shows 59 real topics, filters them, and keeps locked previews inac
   await expect(page.getByLabel('Filter by topic')).toHaveValue('all');
   await expect(page.locator('#free-labs article')).toHaveCount(3);
   await expect(page.locator('.locked-card')).toHaveCount(56);
-  await page.locator('#free-labs article').first().getByRole('button', { name: 'Start lab' }).click();
+  await page.locator('#free-labs article').first().getByRole('button', { name: 'Start Lab' }).click();
   await page.locator('[data-control-id="project-switcher"].target-control').click();
   await page.getByRole('button', { name: 'Back to Academy / Choose Lab' }).click();
   await page.getByLabel('Filter by topic').selectOption('Implement computer vision solutions');
@@ -199,7 +199,7 @@ test('mobile catalog filtering, locked preview, and demo start remain usable', a
   await page.locator('.locked-card').first().click();
   await expect(page.getByRole('dialog')).toBeInViewport();
   await page.getByRole('dialog').getByRole('button', { name: 'Try Free Labs' }).click();
-  await page.locator('#free-labs article').first().getByRole('button', { name: 'Start lab' }).click();
+  await page.locator('#free-labs article').first().getByRole('button', { name: 'Start Lab' }).click();
   await expect(page.locator('.tutor-top')).toContainText('STEP 1 OF');
 });
 
@@ -218,7 +218,7 @@ test('GitHub feedback opens its issue form from landing and completion', async (
   await expect(popup).toHaveURL(issueUrl);
   await popup.close();
   await page.getByRole('button', { name: 'Try the free demo' }).click();
-  await page.getByRole('article').filter({ hasText: labs[0].title }).getByRole('button', { name: 'Start lab' }).click();
+  await page.getByRole('article').filter({ hasText: labs[0].title }).getByRole('button', { name: 'Start Lab' }).click();
   for (const step of labs[0].steps) {
     if (step.kind === 'fill') await page.locator('.tutor').getByRole('button', { name: 'Autofill' }).click();
     else await page.locator(`[data-control-id="${step.target}"].target-control`).first().click();
