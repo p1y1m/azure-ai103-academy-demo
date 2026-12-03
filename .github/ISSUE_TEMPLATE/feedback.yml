@@ -1,0 +1,60 @@
+name: AI-103 demo feedback
+description: Tell us what worked and what would make the hands-on academy better.
+title: "[Demo feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying the free AI-103 Hands-On Academy demo. Your answers will be published as a GitHub issue. Please do not include your email address, account details, or other personal information.
+  - type: dropdown
+    id: usefulness
+    attributes:
+      label: How useful was this guided Azure simulator?
+      options:
+        - "1 — Not useful"
+        - "2"
+        - "3"
+        - "4"
+        - "5 — Extremely useful"
+    validations:
+      required: true
+  - type: dropdown
+    id: realism
+    attributes:
+      label: How realistic did the Azure interface feel?
+      options:
+        - "1 — Not realistic"
+        - "2"
+        - "3"
+        - "4"
+        - "5 — Very realistic"
+    validations:
+      required: true
+  - type: dropdown
+    id: full-course-interest
+    attributes:
+      label: Would you use a more complete version with 59 labs?
+      options:
+        - "Yes"
+        - "Maybe"
+        - "No"
+    validations:
+      required: true
+  - type: dropdown
+    id: willingness-to-pay
+    attributes:
+      label: Would you consider paying for the full version?
+      options:
+        - "Yes"
+        - "Maybe"
+        - "No"
+    validations:
+      required: true
+  - type: textarea
+    id: improvements
+    attributes:
+      label: What would you improve?
+      description: Optional suggestions about workflows, fidelity, or usability.
+      placeholder: Your suggestions (optional)
+    validations:
+      required: false

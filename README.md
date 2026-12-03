@@ -1,6 +1,6 @@
 # AI-103 Hands-On Academy — Interactive Demo
 
-A deliberately small, independent, browser-only educational demo: three guided Azure AI workflows, 45 validated actions, no Azure account, no paid calls, and no backend.
+A browser-only educational demo with three playable Azure AI workflows (45 validated actions) and a 59-topic course catalog. The other 56 entries are locked metadata previews only: no private lab steps, simulator logic, or learner records are published. No Azure account, paid calls, or backend are needed.
 
 Independent educational simulator. Not affiliated with, endorsed by, or sponsored by Microsoft. No actual Azure resources are created. All model, agent, Search, and answer outputs are deterministic local fixtures.
 
@@ -29,7 +29,7 @@ Playwright tests the production build at the intended GitHub Pages subpath. Inst
 
 Progress lives only in the current browser's `localStorage`. Clearing browser data erases it; there is no cross-device sync. Visitors can pause, resume, repeat, and clear the demo. No visitor data reaches an application server.
 
-Copy `.env.example` to `.env.local` and set `VITE_FEEDBACK_URL` to a published HTTPS responder form link. Without a valid URL, **Share Feedback** remains visibly disabled. A separate early-access waitlist requires both `VITE_WAITLIST_URL` and `VITE_WAITLIST_PRIVACY_URL`; the visitor must explicitly consent before its link becomes available. See [the exact questionnaire and setup steps](FEEDBACK_SETUP.md). No analytics or tracking script is installed.
+**Give Feedback** opens the repository's [GitHub Issue Form](https://github.com/p1y1m/azure-ai103-academy-demo/issues/new?template=feedback.yml) in a new tab, on both the landing page and lab-completion screens. Submitting requires a GitHub sign-in and creates a public issue. The demo collects no personal data itself. No Google Form, external survey service, analytics, or tracking script is installed.
 
 ## Deployment
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { labs, totalSteps } from '../src/labs';
+import { catalogEntries, catalogTopics, freeCatalogEntries, lockedCatalogEntries } from '../src/catalog';
 import { act, initialState, pauseLab, readState, restartLab, saveState, startLab } from '../src/simulator';
-import { externalFormUrl, externalHttpsUrl } from '../src/external-links';
 
 describe('public demo simulation', () => {
   it('has three distinct, complete, targetable showcase labs', () => {
@@ -22,15 +22,23 @@ describe('public demo simulation', () => {
     }
   });
 
-  it('accepts only usable HTTPS survey links and never exposes a form editor link', () => {
-    expect(externalFormUrl('https://docs.google.com/forms/d/e/FORM_ID/viewform?usp=sharing')).toBe('https://docs.google.com/forms/d/e/FORM_ID/viewform?usp=sharing');
-    expect(externalFormUrl('https://forms.gle/feedback-code')).toBe('https://forms.gle/feedback-code');
-    expect(externalFormUrl('https://docs.google.com/forms/d/e/FORM_ID/edit')).toBeUndefined();
-    expect(externalFormUrl('https://example.com/form')).toBeUndefined();
-    expect(externalFormUrl('http://forms.gle/feedback-code')).toBeUndefined();
-    expect(externalFormUrl('https://forms.gle/')).toBeUndefined();
-    expect(externalFormUrl('https://user:secret@forms.gle/feedback-code')).toBeUndefined();
-    expect(externalHttpsUrl('https://training.example.org/privacy')).toBe('https://training.example.org/privacy');
+  it('publishes exactly three playable demos and 56 metadata-only course previews', () => {
+    expect(catalogEntries).toHaveLength(59);
+    expect(freeCatalogEntries).toHaveLength(3);
+    expect(lockedCatalogEntries).toHaveLength(56);
+    expect(new Set(catalogEntries.map(entry => entry.courseOrder)).size).toBe(59);
+    expect(catalogEntries.map(entry => entry.courseOrder).sort((a, b) => a - b)).toEqual(Array.from({ length: 59 }, (_, index) => index + 1));
+    expect(catalogTopics.length).toBeGreaterThan(4);
+    expect(freeCatalogEntries.map(entry => entry.labId)).toEqual(labs.map(lab => lab.id));
+    for (const entry of lockedCatalogEntries) {
+      expect(entry.availability).toBe('full');
+      expect(entry.title.length).toBeGreaterThan(8);
+      expect(entry.description.length).toBeGreaterThan(25);
+      expect(entry.category).toBeTruthy();
+      expect(entry.steps).toBeGreaterThan(0);
+      expect(entry).not.toHaveProperty('labId');
+      expect(entry).not.toHaveProperty('steps.0');
+    }
   });
 
   for (const lab of labs) {

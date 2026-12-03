@@ -148,39 +148,75 @@ test('mobile visitor can complete all three labs without hidden targets', async 
   }
 });
 
-test('feedback is honest when unset and opens configured forms from landing and completion', async ({ page }) => {
+test('catalog shows 59 real topics, filters them, and keeps locked previews inaccessible', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Try the free demo' }).click();
+  await expect(page.getByRole('heading', { name: 'AI-103 Hands-On Academy' })).toBeVisible();
+  await expect(page.getByText('59 Guided Labs')).toBeVisible();
+  await expect(page.getByText('3 Free Demo Labs | 56 Full-Version Labs')).toBeVisible();
+  await expect(page.locator('#free-labs article')).toHaveCount(3);
+  await expect(page.locator('.locked-card')).toHaveCount(56);
+  await expect(page.getByRole('progressbar', { name: 'Free demo completion' })).toHaveAttribute('aria-valuenow', '0');
+  const locked = page.locator('.locked-card').first();
+  await locked.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText("This lab is part of the full AI-103 Hands-On Academy. You're currently exploring the free demo.");
+  await expect(dialog.getByRole('button', { name: 'Try Free Labs' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Back to Catalog' }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByLabel('Filter by topic').selectOption('Implement computer vision solutions');
+  await expect(page.locator('#free-labs article')).toHaveCount(0);
+  await expect(page.locator('.locked-card')).toHaveCount(6);
+  await page.locator('.locked-card').first().click();
+  await dialog.getByRole('button', { name: 'Try Free Labs' }).click();
+  await expect(page.getByLabel('Filter by topic')).toHaveValue('all');
+  await expect(page.locator('#free-labs article')).toHaveCount(3);
+  await expect(page.locator('.locked-card')).toHaveCount(56);
+  await page.locator('#free-labs article').first().getByRole('button', { name: 'Start lab' }).click();
+  await page.locator('[data-control-id="project-switcher"].target-control').click();
+  await page.getByRole('button', { name: 'Back to Academy / Choose Lab' }).click();
+  await page.getByLabel('Filter by topic').selectOption('Implement computer vision solutions');
+  await page.getByLabel('Filter by topic').selectOption('all');
+  await expect(page.locator('#free-labs article').first().getByText('In progress')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#free-labs article').first().getByText('In progress')).toBeVisible();
+  await page.locator('#free-labs article').first().getByRole('button', { name: 'Resume lab' }).click();
+  await expect(page.locator('.tutor-top')).toContainText('STEP 2 OF');
+  await page.getByRole('button', { name: 'Back to Academy / Choose Lab' }).click();
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('./#lab/foundry-deployment-quota');
+  await expect(page.locator('.tutor')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'AI-103 Hands-On Academy' })).toBeVisible();
+});
+
+test('mobile catalog filtering, locked preview, and demo start remain usable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#labs');
+  await expect(page.locator('#free-labs article')).toHaveCount(3);
+  await expect(page.locator('.locked-card')).toHaveCount(56);
+  await page.getByLabel('Filter by topic').selectOption('Implement text analysis solutions');
+  await expect(page.locator('.locked-card')).toHaveCount(7);
+  await page.locator('.locked-card').first().click();
+  await expect(page.getByRole('dialog')).toBeInViewport();
+  await page.getByRole('dialog').getByRole('button', { name: 'Try Free Labs' }).click();
+  await page.locator('#free-labs article').first().getByRole('button', { name: 'Start lab' }).click();
+  await expect(page.locator('.tutor-top')).toContainText('STEP 1 OF');
+});
+
+test('GitHub feedback opens its issue form from landing and completion', async ({ page }) => {
+  const issueUrl = 'https://github.com/p1y1m/azure-ai103-academy-demo/issues/new?template=feedback.yml';
+  await page.context().route(issueUrl, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>GitHub feedback issue form test</h1>' }));
   await page.goto('./');
   const landing = page.locator('.feedback-landing');
   await expect(landing.getByRole('heading', { name: 'Enjoyed the demo? Tell us what you think.' })).toBeVisible();
-  const configuredUrl = process.env.AI103_EXPECT_FEEDBACK_URL;
-  const landingLink = landing.getByRole('link', { name: 'Share Feedback' });
-  if (configuredUrl) {
-    await expect(landingLink).toHaveAttribute('href', configuredUrl);
-    await expect(landingLink).toHaveAttribute('target', '_blank');
-    await expect(landingLink).toHaveAttribute('rel', /noopener noreferrer/);
-    await page.context().route(configuredUrl, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Survey test</h1>' }));
-    const [popup] = await Promise.all([page.waitForEvent('popup'), landingLink.click()]);
-    await expect(popup).toHaveURL(configuredUrl);
-    await popup.close();
-  } else {
-    await expect(landingLink).toHaveCount(0);
-    await expect(landing.getByRole('button', { name: 'Share Feedback' })).toBeDisabled();
-  }
-  const waitlistUrl = process.env.AI103_EXPECT_WAITLIST_URL;
-  if (waitlistUrl) {
-    const early = landing.getByRole('link', { name: 'Join Early Access' });
-    await expect(early).toHaveAttribute('aria-disabled', 'true');
-    await expect(early).not.toHaveAttribute('href', /./);
-    await landing.getByRole('checkbox').check();
-    await expect(early).toHaveAttribute('aria-disabled', 'false');
-    await expect(early).toHaveAttribute('href', waitlistUrl);
-    await page.context().route(waitlistUrl, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Waitlist test</h1>' }));
-    const [popup] = await Promise.all([page.waitForEvent('popup'), early.click()]);
-    await expect(popup).toHaveURL(waitlistUrl);
-    await popup.close();
-  } else {
-    await expect(landing.getByRole('link', { name: 'Join Early Access' })).toHaveCount(0);
-  }
+  await expect(landing).toContainText('GitHub sign-in is required to submit');
+  const landingLink = landing.getByRole('link', { name: 'Give Feedback' });
+  await expect(landingLink).toHaveAttribute('href', issueUrl);
+  await expect(landingLink).toHaveAttribute('target', '_blank');
+  await expect(landingLink).toHaveAttribute('rel', /noopener noreferrer/);
+  const [popup] = await Promise.all([page.waitForEvent('popup'), landingLink.click()]);
+  await expect(popup).toHaveURL(issueUrl);
+  await popup.close();
   await page.getByRole('button', { name: 'Try the free demo' }).click();
   await page.getByRole('article').filter({ hasText: labs[0].title }).getByRole('button', { name: 'Start lab' }).click();
   for (const step of labs[0].steps) {
@@ -189,18 +225,11 @@ test('feedback is honest when unset and opens configured forms from landing and 
   }
   const completion = page.locator('.completion .feedback-box');
   await expect(completion.getByRole('heading', { name: 'Enjoyed the demo? Tell us what you think.' })).toBeVisible();
-  if (configuredUrl) {
-    const completionLink = completion.getByRole('link', { name: 'Share Feedback' });
-    await expect(completionLink).toHaveAttribute('href', configuredUrl);
-    const [popup] = await Promise.all([page.waitForEvent('popup'), completionLink.click()]);
-    await expect(popup).toHaveURL(configuredUrl);
-    await popup.close();
-  } else {
-    await expect(completion.getByRole('button', { name: 'Share Feedback' })).toBeDisabled();
-  }
-  if (waitlistUrl) {
-    await expect(completion.getByRole('link', { name: 'Join Early Access' })).toHaveAttribute('aria-disabled', 'true');
-  } else {
-    await expect(completion.getByRole('link', { name: 'Join Early Access' })).toHaveCount(0);
-  }
+  await expect(completion).toContainText('GitHub sign-in is required to submit');
+  const completionLink = completion.getByRole('link', { name: 'Give Feedback' });
+  await expect(completionLink).toHaveAttribute('href', issueUrl);
+  const [completionPopup] = await Promise.all([page.waitForEvent('popup'), completionLink.click()]);
+  await expect(completionPopup).toHaveURL(issueUrl);
+  await completionPopup.close();
+  await expect(page.locator('.feedback-unavailable')).toHaveCount(0);
 });
